@@ -1,0 +1,37 @@
+# YML test files are auto-generated from SQL files and should not be edited by
+# hand. To help enforce this, the "hash" field in the file must match a hash
+# computed by SQLFluff when running the tests. Please run
+# `python test/generate_parse_fixture_yml.py`  to generate them after adding or
+# altering SQL files.
+_hash: a5bfbd6f0f483e0c09ce400d268585f2ee17fe85e8aee5343341109978949352
+file:
+- statement:
+    alter_vector_index_statement:
+    - keyword: ALTER
+    - keyword: VECTOR
+    - keyword: INDEX
+    - index_reference:
+        naked_identifier: my_index
+    - keyword: 'ON'
+    - table_reference:
+      - naked_identifier: mydataset
+      - dot: .
+      - naked_identifier: sales
+    - keyword: REBUILD
+- statement_terminator: ;
+- statement:
+    alter_vector_index_statement:
+    - keyword: ALTER
+    - keyword: VECTOR
+    - keyword: INDEX
+    - keyword: IF
+    - keyword: EXISTS
+    - index_reference:
+        naked_identifier: index1
+    - keyword: 'ON'
+    - table_reference:
+      - naked_identifier: mydataset
+      - dot: .
+      - naked_identifier: sales
+    - keyword: REBUILD
+- statement_terminator: ;

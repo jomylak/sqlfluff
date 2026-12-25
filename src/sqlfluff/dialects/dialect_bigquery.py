@@ -793,6 +793,7 @@ class StatementSegment(ansi.StatementSegment):
             Ref("DeclareStatementSegment"),
             Ref("SetStatementSegment"),
             Ref("ExportTableMetadataStatementSegment"),
+            Ref("ExportModelStatementSegment"),
             Ref("ExportStatementSegment"),
             Ref("LoadDataStatementSegment"),
             Ref("CreateExternalTableStatementSegment"),
@@ -819,6 +820,7 @@ class StatementSegment(ansi.StatementSegment):
             Ref("CreateSearchIndexStatementSegment"),
             Ref("DropSearchIndexStatementSegment"),
             Ref("CreateVectorIndexStatementSegment"),
+            Ref("AlterVectorIndexStatementSegment"),
             Ref("DropVectorIndexStatementSegment"),
             Ref("CreateRowAccessPolicyStatementSegment"),
             Ref("DropRowAccessPolicyStatementSegment"),
@@ -3322,6 +3324,21 @@ class ExportTableMetadataStatementSegment(BaseSegment):
     )
 
 
+class ExportModelStatementSegment(BaseSegment):
+    """`EXPORT MODEL` statement.
+
+    https://cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-export-model
+    """
+
+    type = "export_model_statement"
+    match_grammar: Matchable = Sequence(
+        "EXPORT",
+        "MODEL",
+        Ref("ModelReferenceSegment"),
+        Ref("OptionsSegment", optional=True),
+    )
+
+
 class LoadDataStatementSegment(BaseSegment):
     """`LOAD DATA` statement.
 
@@ -3664,6 +3681,26 @@ class StoringSegment(BaseSegment):
     )
 
 
+class AlterVectorIndexStatementSegment(BaseSegment):
+    """An `ALTER VECTOR INDEX ... REBUILD` statement.
+
+    https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#alter_vector_index_rebuild_statement
+    """
+
+    type = "alter_vector_index_statement"
+
+    match_grammar: Matchable = Sequence(
+        "ALTER",
+        "VECTOR",
+        "INDEX",
+        Ref("IfExistsGrammar", optional=True),
+        Ref("IndexReferenceSegment"),
+        "ON",
+        Ref("TableReferenceSegment"),
+        "REBUILD",
+    )
+
+
 class DropVectorIndexStatementSegment(BaseSegment):
     """A `DROP VECTOR INDEX` statement.
 
@@ -3711,7 +3748,7 @@ class CreateRowAccessPolicyStatementSegment(BaseSegment):
 
 
 class DropRowAccessPolicyStatementSegment(BaseSegment):
-    """A `DROP ROW ACCESS POLICY` statement.
+    """A `DROP ROW ACCESS POLICY` or `DROP ALL ROW ACCESS POLICIES` statement.
 
     https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_row_access_policy_statement
     """
@@ -3720,11 +3757,16 @@ class DropRowAccessPolicyStatementSegment(BaseSegment):
 
     match_grammar: Matchable = Sequence(
         "DROP",
-        "ROW",
-        "ACCESS",
-        "POLICY",
-        Ref("IfExistsGrammar", optional=True),
-        Ref("NakedIdentifierSegment"),
+        OneOf(
+            Sequence(
+                "ROW",
+                "ACCESS",
+                "POLICY",
+                Ref("IfExistsGrammar", optional=True),
+                Ref("NakedIdentifierSegment"),
+            ),
+            Sequence("ALL", "ROW", "ACCESS", "POLICIES"),
+        ),
         "ON",
         Ref("TableReferenceSegment"),
     )

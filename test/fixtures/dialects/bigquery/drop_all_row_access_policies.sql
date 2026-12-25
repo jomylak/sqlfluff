@@ -1,0 +1,3 @@
+DROP ALL ROW ACCESS POLICIES ON table_name;
+
+DROP ALL ROW ACCESS POLICIES ON project.dataset.my_table;
